@@ -13,11 +13,11 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -50,13 +50,14 @@ public final class OBCanvasRendering {
 
     @SubscribeEvent
     public static void bake(final ModelEvent.ModifyBakingResult event) {
-        event.getModels().replaceAll((id, model) -> {
-            if (id instanceof ModelResourceLocation variant && !variant.getVariant().equals("inventory")
-                    && id.getNamespace().equals(OpenBlocks.MODID) && (id.getPath().equals("canvas") || id.getPath().equals("canvas_glass"))) {
-                return new CanvasModel(model);
+        var models = event.getModels();
+        for (var block : List.of(OBBlocks.CANVAS.get(), OBBlocks.CANVAS_GLASS.get())) {
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                var id = BlockModelShaper.stateToModelLocation(state);
+                var model = models.get(id);
+                if (model != null) models.put(id, new CanvasModel(model));
             }
-            return model;
-        });
+        }
     }
 
     @SubscribeEvent
